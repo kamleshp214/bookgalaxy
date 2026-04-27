@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      - DB_HOST=db
+      - DB_NAME=bookgalaxy
+      - DB_USER=root
+      - DB_PASS=bookgalaxy123
+    depends_on:
+      - db
+    networks:
+      - bookgalaxy-network
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: bookgalaxy123
+      MYSQL_DATABASE: bookgalaxy
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql
+    networks:
+      - bookgalaxy-network
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: bookgalaxy123
+    depends_on:
+      - db
+    networks:
+      - bookgalaxy-network
+
+volumes:
+  db-data:
+
+networks:
+  bookgalaxy-network:
+    driver: bridge

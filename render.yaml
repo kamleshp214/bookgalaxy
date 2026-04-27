@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: book-galaxy
+    env: docker
+    plan: free
+    buildCommand: composer install --no-dev --optimize-autoloader || true
+    startCommand: php -S 0.0.0.0:$PORT -t .
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+
+databases:
+  - name: bookgalaxy-db
+    plan: free
+    databaseName: bookgalaxy
+    user: bookgalaxy_user
